@@ -112,6 +112,7 @@ function go(n,target,fromEnd=false){
  $('pageNumber').textContent=book?'صفحة '+num(p):'سورة '+num(selectedSurah)
  $('title').textContent=sname(selectedSurah)
  const v=$('verses');v.replaceChildren();$('sheet').scrollTop=0
+ v.classList.toggle('opening',!!book&&p===1)
  if(!book){
   $('part').textContent=voices.length?'صوت فقط':'غير متاح'
   v.append(el('b',name(),'sura'),el('div','لا يتوفّر نص موثّق لهذه الرواية في النسخة المحلية. '+(voices.length?'اختر سورة من الفهرس للاستماع إليها.':'اختر رواية أخرى.')),button('فهرس السور',()=>search()),button('اختيار رواية للقراءة',()=>{if(phone.matches)drawer(true);$('rawi').focus()}))
@@ -140,7 +141,11 @@ function go(n,target,fromEnd=false){
     block.classList.add('basmala')
     block.append(span)
     block=null
-   }else block.append(span,' ')
+   }else{
+    block.append(span)
+    if(s===1)block=null
+    else block.append(' ')
+   }
    if(row===target){span.classList.add('target');focus=span}
   }
   if(focus&&!phone.matches)requestAnimationFrame(()=>{if(focus.isConnected&&!phone.matches)$('sheet').scrollTop=Math.max(0,focus.getBoundingClientRect().top-$('sheet').getBoundingClientRect().top-65)})
