@@ -130,19 +130,12 @@ function go(n,target,fromEnd=false){
    if(!block){block=el('div',null,'verseText');v.append(block)}
    const span=el('span',text,'ayah');span.tabIndex=0;span.setAttribute('role','button');span.title='تفسير الآية '+num(k)+' وحفظها'
    span.onclick=()=>tafsir(row);span.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();span.click()}}
-   const mark=el('span',num(k),'num')
-   if(s===1&&['qalun','warsh'].includes(id())){
-    mark.textContent=String(k)
-    mark.classList.add('fatihaNumber')
-   }
-   if(mark.classList.contains('fatihaNumber')){
-    const split=text.trimEnd().lastIndexOf(' ')+1
-    span.textContent=text.slice(0,split)
-    const end=el('span',text.slice(split),'verseEnd')
-    end.style.whiteSpace='nowrap'
-    end.append('\u00a0',mark)
-    span.append(end)
-   }else span.append('\u00a0',mark)
+   const mark=el('span',String(k),'num verseNumber')
+   const split=text.trimEnd().lastIndexOf(' ')+1
+   span.textContent=text.slice(0,split)
+   const end=el('span',text.slice(split),'verseEnd')
+   end.append('\u00a0',mark)
+   span.append(end)
    if(s===1&&k===1&&norm(text).startsWith('بسم الله')){
     block.classList.add('basmala')
     block.append(span)
