@@ -127,7 +127,12 @@ function go(n,target,fromEnd=false){
    if(!block){block=el('div',null,'verseText');v.append(block)}
    const span=el('span',text,'ayah');span.tabIndex=0;span.setAttribute('role','button');span.title='تفسير الآية '+num(k)+' وحفظها'
    span.onclick=()=>tafsir(row);span.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();span.click()}}
-   span.append('\u00a0',el('span',num(k),'num'));block.append(span,' ')
+   span.append('\u00a0',el('span',num(k),'num'))
+   if(s===1&&k===1&&norm(text).startsWith('بسم الله')){
+    block.classList.add('basmala')
+    block.append(span)
+    block=null
+   }else block.append(span,' ')
    if(row===target){span.classList.add('target');focus=span}
   }
   if(focus&&!phone.matches)requestAnimationFrame(()=>{if(focus.isConnected&&!phone.matches)$('sheet').scrollTop=Math.max(0,focus.getBoundingClientRect().top-$('sheet').getBoundingClientRect().top-65)})
