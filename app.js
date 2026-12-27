@@ -6,9 +6,12 @@ function read(k,d){try{return JSON.parse(localStorage.getItem('mushafi:v2:'+k))?
 function save(k,v){try{localStorage.setItem('mushafi:v2:'+k,JSON.stringify(v))}catch{}}
 const modal=$('modal'),body=$('body'),audio=$('audio'),root=document.documentElement
 let place=read('place',null)
-const position=read('position',null)
-let [ri,p]=Array.isArray(position)?position:[9,1],size=read('size',0),marks=read('marks',[]),book,pageRows,voices,indexRows,starts,selectedSurah,epoch=0
-if(!Number.isInteger(ri)||!readings[ri])ri=9
+const qalun=readings.findIndex(r=>r[2]==='qalun')
+const openFatiha=new URLSearchParams(location.search).get('fatiha')==='qalun'
+const position=openFatiha?null:read('position',null)
+let [ri,p]=Array.isArray(position)?position:[qalun,1],size=read('size',0),marks=read('marks',[]),book,pageRows,voices,indexRows,starts,selectedSurah,epoch=0
+if(!Number.isInteger(ri)||!readings[ri])ri=qalun
+if(openFatiha&&location.protocol==='https:')history.replaceState(null,'',location.pathname)
 if(!Number.isInteger(p)||p<1||p>604)p=1
 if(!Number.isFinite(size)||size<15||size>52)size=0
 function validMark(m){
@@ -127,7 +130,19 @@ function go(n,target,fromEnd=false){
    if(!block){block=el('div',null,'verseText');v.append(block)}
    const span=el('span',text,'ayah');span.tabIndex=0;span.setAttribute('role','button');span.title='تفسير الآية '+num(k)+' وحفظها'
    span.onclick=()=>tafsir(row);span.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();span.click()}}
-   span.append('\u00a0',el('span',num(k),'num'))
+   const mark=el('span',num(k),'num')
+   if(s===1&&['qalun','warsh'].includes(id())){
+    mark.textContent=String(k)
+    mark.classList.add('fatihaNumber')
+   }
+   if(mark.classList.contains('fatihaNumber')){
+    const split=text.trimEnd().lastIndexOf(' ')+1
+    span.textContent=text.slice(0,split)
+    const end=el('span',text.slice(split),'verseEnd')
+    end.style.whiteSpace='nowrap'
+    end.append('\u00a0',mark)
+    span.append(end)
+   }else span.append('\u00a0',mark)
    if(s===1&&k===1&&norm(text).startsWith('بسم الله')){
     block.classList.add('basmala')
     block.append(span)
@@ -357,7 +372,7 @@ function sync(){
  $('scope').options[0].disabled=!can;$('scope').value=can?read('scope'+ri,'page'):'surah'
  $('scope').disabled=!can;$('play').disabled=!v;$('repeat').disabled=!v
  $('now').textContent=name()+(v?' · '+v.name:'')
- $('status').textContent=!v?'لا يوجد تسجيل لهذه الرواية':$('scope').value==='page'?'استماع الصفحة '+num(p):'من أول '+sname(selectedSurah)
+ $('status').textContent=!v?'لا يوجد تسجيل لهذه الرواية':$('scope').value==='page'?(phone.matches?name():'استماع الصفحة '+num(p)):'من أول '+sname(selectedSurah)
 }
 function stop(){
  ++run;active=false;queue=[];pos=0;audio.onended=null;audio.onerror=null;audio.pause();audio.removeAttribute('src');audio.load()

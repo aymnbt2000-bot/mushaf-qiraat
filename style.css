@@ -119,3 +119,6 @@ dialog{color:var(--fg);width:min(640px,96%);padding:18px;max-height:91dvh;overfl
 @media(max-width:350px){.inkLine{gap:1px}.inkLine .swatch:before{width:24px;height:24px}.inkLine .erase{padding:5px}.inkLine>b{min-width:3.1em}}
 
 
+#verses .fatihaNumber{position:relative;min-width:1.46em;line-height:1.73;font-family:Georgia,serif;font-weight:600;margin-inline:.3em}
+.fatihaNumber::before,.fatihaNumber::after{content:"";position:absolute;left:50%;width:.35em;height:.35em;background:var(--paper);border:1px solid var(--gold);transform:translateX(-50%) rotate(45deg)}
+.fatihaNumber::before{top:-.22em}.fatihaNumber::after{bottom:-.22em}
