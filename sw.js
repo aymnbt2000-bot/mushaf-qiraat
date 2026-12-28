@@ -1,5 +1,5 @@
-const cacheName='mushafi-static-v5'
-const assets=['./','fonts.css','style.css?v=5','app.js?v=4','data.js','hisn.js','prayers.js','install.js?v=5','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png']
+const cacheName='mushafi-static-v6'
+const assets=['./','fonts.css','style.css?v=5','app.js?v=6','data.js','hisn.js','prayers.js','install.js?v=5','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png']
 const urls=assets.map(x=>new URL(x,self.registration.scope).href)
 self.oninstall=e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(urls.map(u=>new Request(u,{cache:'reload'})))))
 self.onactivate=e=>e.waitUntil(self.clients.claim())

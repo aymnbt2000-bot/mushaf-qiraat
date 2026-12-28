@@ -367,7 +367,44 @@ function sync(){
  $('now').textContent=name()+(v?' · '+v.name:'')
  $('status').textContent=!v?'لا يوجد تسجيل لهذه الرواية':$('scope').value==='page'?(phone.matches?name():'استماع الصفحة '+num(p)):'من أول '+sname(selectedSurah)
 }
+let pendingClip,clipUrl,fullOption=false
+function releaseClip(){
+ pendingClip?.abort();pendingClip=null
+ if(clipUrl)URL.revokeObjectURL(clipUrl)
+ clipUrl=null
+}
+function offerSurah(token){
+ if(token!==run)return
+ stop();fullOption=true
+ $('play').textContent='▶ السورة كاملة'
+ $('status').textContent='تعذّر مقطع الصفحة. استمع من أول '+sname(selectedSurah)
+ $('stop').hidden=false;$('stop').textContent='إلغاء'
+}
+async function loadClip(item,token){
+ const controller=pendingClip=new AbortController()
+ const timeout=setTimeout(()=>controller.abort(),30000)
+ try{
+  for(let n=0;n<5;n++){
+   if(token!==run||controller.signal.aborted)return
+   const res=await fetch(item.src,{signal:controller.signal,cache:'no-store'})
+   if(token!==run)return
+   if(res.status===202){
+    $('status').textContent='جارٍ تجهيز مقطع الصفحة…'
+    const delay=Math.max(2,Number(res.headers.get('Retry-After'))||2+n)
+    if(delay>10)break
+    await new Promise(resolve=>setTimeout(resolve,delay*1000))
+    continue
+   }
+   if(!res.ok||/json|text/i.test(res.headers.get('content-type')||''))break
+   const data=await res.blob()
+   if(token!==run)return
+   if(data.size)return clipUrl=URL.createObjectURL(data)
+   break
+  }
+ }finally{clearTimeout(timeout);if(pendingClip===controller)pendingClip=null}
+}
 function stop(){
+ releaseClip();fullOption=false;$('stop').textContent='إيقاف'
  ++run;active=false;queue=[];pos=0;audio.onended=null;audio.onerror=null;audio.pause();audio.removeAttribute('src');audio.load()
  $('stop').hidden=true;$('play').textContent='▶ استماع'
 }
@@ -375,6 +412,7 @@ $('scope').onchange=()=>{save('scope'+ri,$('scope').value);stop();sync()}
 $('repeat').onchange=$('stop').onclick=()=>{stop();sync()}
 function fail(token){
  if(token!==run)return
+ if(queue[pos]?.start)return offerSurah(token)
  if(queue[pos]&&!queue[pos].retried){
   queue[pos].retried=true
   const nextRun=++run
@@ -387,19 +425,34 @@ function fail(token){
 async function playOne(token){
  if(token!==run)return
  if(pos>=queue.length){stop();$('status').textContent='اكتملت التلاوة';return}
+ releaseClip()
  const item=queue[pos]
+ let source=item.src
+ if(item.start){
+  $('stop').hidden=false;$('play').textContent='▶ السورة كاملة'
+  $('status').textContent='جارٍ تحميل مقطع الصفحة…'
+  try{source=await loadClip(item,token)}catch{return offerSurah(token)}
+  if(token!==run)return
+  if(!source)return offerSurah(token)
+ }
  $('play').textContent='Ⅱ إيقاف مؤقت';$('stop').hidden=false
  $('status').textContent=item.label+($('repeat').value>1?' · المرة '+num(item.round):'')
  audio.onended=()=>{if(token===run){pos++;playOne(token)}}
  audio.onerror=()=>fail(token)
- audio.src=item.src
- try{await audio.play()}catch{fail(token)}
+ audio.src=source
+ try{await audio.play()}catch(e){
+  if(token!==run)return
+  if(e.name==='NotAllowedError'){$('play').textContent='▶ تشغيل';$('status').textContent='اضغط لتشغيل التلاوة'}
+  else fail(token)
+ }
 }
 $('play').onclick=async()=>{
+ const full=fullOption||!!pendingClip
+ if(full)stop()
  if(active){if(!audio.paused){audio.pause();$('play').textContent='▶ متابعة'}else{const token=run;try{await audio.play();$('play').textContent='Ⅱ إيقاف مؤقت'}catch{fail(token)}}return}
  const v=voice();if(!v)return
  let items=[]
- if($('scope').value==='surah'){
+ if(full||$('scope').value==='surah'){
  items=[{s:selectedSurah,label:sname(selectedSurah),src:v.base+String(selectedSurah).padStart(3,'0')+'.mp3'}]
  }else{
  for(let [s,k] of pageRows){if(items.at(-1)?.s===s)items.at(-1).end=k;else items.push({s,start:k,end:k})}
