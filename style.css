@@ -130,11 +130,3 @@ dialog{color:var(--fg);width:min(640px,96%);padding:18px;max-height:91dvh;overfl
 @media(max-width:820px),(pointer:coarse) and (orientation:landscape) and (max-height:600px){
  #verses .verseEnd{font-size:min(var(--size),14cqw)}
 }
-/* Natural word spacing and separate lines for the opening surah. */
-#verses.opening{gap:0}
-#verses.opening .sura{margin-bottom:.3em}
-#verses.opening .verseText,#verses.opening .basmala,#verses.opening .ayah{
- text-align:center;text-align-last:center;word-spacing:normal;letter-spacing:normal;text-wrap:balance;line-height:1.82
-}
-#verses.opening .verseText{break-inside:avoid}
-#verses.opening .verseNumber{margin-inline:.12em}
