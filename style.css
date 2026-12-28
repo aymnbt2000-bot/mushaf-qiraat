@@ -130,3 +130,7 @@ dialog{color:var(--fg);width:min(640px,96%);padding:18px;max-height:91dvh;overfl
 @media(max-width:820px),(pointer:coarse) and (orientation:landscape) and (max-height:600px){
  #verses .verseEnd{font-size:min(var(--size),14cqw)}
 }
+#installApp{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px;background:#115949;color:white;font-weight:bold;border:0;padding:8px 12px}
+#installApp:hover{background:#0b473b}
+#installApp img{border-radius:7px}
+#installApp svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
